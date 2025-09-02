@@ -1,0 +1,90 @@
+<style>
+@font-face {
+  font-family: 'Self Modern';
+  src: url('{{ 'Self Modern Regular.woff2' | asset_url }}') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Karla Light';
+  src: url('{{ 'Karla-Light.woff2' | asset_url }}') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 40px 80px;
+  background-color: #f6f5f0;
+  font-family: 'Karla Light', sans-serif;
+  flex-wrap: wrap;
+}
+
+.text-box {
+  width: 30%;
+  font-size: 1.4rem;
+  line-height: 1.8;
+  margin-left: 70px;
+  margin-right: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+.subtitle {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #666;
+  margin-bottom: 5px; /* Reduced space below the title */
+  margin-top: 15px; /* Lowered the title */
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-family: 'Self Modern', serif;
+}
+
+video {
+  width: 50%;
+  height: auto;
+  margin-left: 20px;
+  margin-right: 20px;
+}
+
+/* 📱 Responsive styles */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+    padding: 30px 20px;
+    gap: 20px;
+  }
+
+  .text-box {
+    width: 100%;
+    margin: 0;
+    font-size: 1.2rem;
+    text-align: justify;
+    align-items: center;
+  }
+
+  video {
+    width: 100%;
+    margin: 0;
+  }
+}
+</style>
+
+<div class="container">
+  <video muted autoplay playsinline loop>
+    <source src="https://cdn.shopify.com/videos/c/o/v/ce02ab85daad474688976de18160e7b7.mp4" type="video/mp4">
+    <source src="https://cdn.shopify.com/videos/c/o/v/ce02ab85daad474688976de18160e7b7.mp4" type="video/mp4">
+  </video>
+  <div class="text-box">
+    <div class="subtitle">“TRACES OF A PROCESS”</div>
+    <p>An observational study of matter, memory, and transformation.
+    This campaign explores the silent evidence left behind by artistic creation—objects, spaces, and materials captured in moments of transition. Through a series of constructed images and documentary fragments, Traces of a Process offers a reflective look into the layers that precede form.</p>
+  </div>
+</div>

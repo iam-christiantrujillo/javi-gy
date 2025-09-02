@@ -1,0 +1,194 @@
+{%- comment -%} --- CSS --- {%- endcomment -%}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" />
+
+<style>
+    .collab-section {
+        background-color: #f6f5f0;
+        padding: 100px 0 100px;
+        text-align: center;
+        position: relative;
+    }
+
+    /* contenedor Splide */
+    /* .collab-splide { margin-top: 20px; } */
+
+    /* centrado del contenido dentro de cada slide */
+    .splide__slide {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* tu card */
+    .collab-card {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .collab-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: filter .8s ease;
+        display: block;
+    }
+
+    .collab-card:hover img {
+        filter: grayscale(100%);
+    }
+
+    .collab-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity .8s ease;
+        background: radial-gradient(circle, rgba(0, 0, 0, .4) 0%, rgba(0, 0, 0, .1) 100%);
+        pointer-events: none;
+    }
+
+    .collab-card:hover .collab-overlay {
+        opacity: 1;
+    }
+
+    .collab-name {
+        color: #fff;
+        font-size: 16px;
+        font-family: 'Self Modern Regular', serif;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, .6);
+        text-align: center;
+    }
+
+    .splide__list {
+        height: 60svh;
+    }
+
+    .splide__pagination {
+        bottom: -50px;
+        gap: 5px;
+    }
+
+    /* opcional: estilos de flechas/paginación */
+    .splide__arrow {
+        background: #000;
+        opacity: .85;
+    }
+
+    .splide__arrow svg {
+        fill: #fff;
+    }
+
+    .splide__pagination__page.is-active {
+        background: #000;
+    }
+
+    /* responsive */
+    @media (max-width: 1024px) {
+        .collab-section {
+            padding: 80px 0 60px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .collab-section {
+            padding: 40px 0 60px;
+        }
+
+        .collab-card {
+            width: 100%;
+            height: 100%;
+            aspect-ratio: 1/1;
+        }
+
+        .splide__list {
+            height: 35svh;
+        }
+    }
+
+    /* (opcional) barra de progreso */
+    .splide-progress {
+        position: relative;
+        height: 3px;
+        background: #d9d7d1;
+        margin-top: 14px;
+    }
+
+    .splide-progress-bar {
+        height: 100%;
+        width: 0;
+        background: #333;
+        transition: width .2s ease-out;
+    }
+</style>
+
+{%- comment -%} --- HTML --- {%- endcomment -%}
+<div class="collab-section">
+    {% assign collabs = "rraro,daniela-villarreal,mariana-garcia,cesar-larenaudie-jgy,cesar-larenaudie-bridal,bananas" |
+    split: "," %}
+    {% assign images =
+    "collab-rraro.jpg,collab-daniela.JPG,collab-mariana.jpg,collab-cesar.JPG,collab-cesar-larenaudie-bridal.jpg,BANANAS X JGY 76.jpeg" | split: "," %}
+    {% assign titles = "RRARO:<br />'AUTORRETRATO',DANIELA VILLARREAL: 'HAND STUDIES',MARIANA GARCÍA x<br /> MICHELLE
+    ROMO,CÉSAR LARENAUDIE:<br />JGY,CÉSAR LARENAUDIE:<br /> BRIDAL,BANANAS BOX x JGY <br /> by ERRATA" | split: "," %}
+
+    <div id="collabSplide" class="splide collab-splide" aria-label="Collaborations">
+        <div class="splide__track">
+            <ul class="splide__list">
+                {% for i in (0..5) %}
+                <li class="splide__slide">
+                    <a href="/pages/{{ collabs[i] }}" class="collab-card">
+                        <img src="{{ images[i] | asset_url }}" alt="{{ titles[i] }}">
+                        <div class="collab-overlay">
+                            <div class="collab-name">{{ titles[i] }}</div>
+                        </div>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+{%- comment -%} --- JS --- {%- endcomment -%}
+<script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+<script>
+    (function () {
+        function mountCollabSplide(root) {
+            var el = (root || document).querySelector('#collabSplide');
+            if (!el || el.__mounted) return;
+
+            var splide = new Splide(el, {
+                type: 'loop',
+                perPage: 4,
+                focus: 'center',
+                gap: '30px',
+                pagination: true,
+                arrows: true,
+                lazyLoad: 'nearby',
+                drag: true,
+                speed: 600,
+                breakpoints: {
+                    1024: { perPage: 3, gap: '24px' },
+                    768: { perPage: 2, focus: 'center', gap: '16px' }
+                }
+            });
+
+            splide.mount();
+            el.__mounted = true;
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () { mountCollabSplide(document); });
+        } else {
+            mountCollabSplide(document);
+        }
+
+        // Soporte editor Shopify (cuando se recarga una sección)
+        document.addEventListener('shopify:section:load', function (e) { mountCollabSplide(e.target); });
+    })();
+</script>
