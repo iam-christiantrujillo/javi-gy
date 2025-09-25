@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="{{ shop.locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{ content_for_header }}
+  <style>
+    @font-face {
+      font-family: 'SelfModern-Regular';
+      src: url('{{ "SelfModern-Regular.woff2" | asset_url }}') format('woff2');
+      font-weight: normal; font-style: normal; font-display: swap;
+    }
+
+    body { margin: 0; padding: 0; background: #f6f5f0; }
+
+    .sticky-header-wrapper {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: #f6f5f0;
+    }
+
+    .header-container { width: 100%; padding: 0; }
+
+    .header-inner {
+      display: flex; justify-content: center; align-items: center;
+      padding: 20px 40px; max-width: 1400px; margin: 0 auto;
+      position: relative;
+    }
+
+    .header-left, .header-right {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      display: flex; gap: 30px;
+    }
+
+    .header-left { left: 40px; }
+    .header-right { right: 40px; }
+
+    .nav-link {
+      font-family: 'SelfModern-Regular', serif;
+      text-decoration: none; color: #333;
+      font-size: 12px; font-weight: 500;
+      letter-spacing: 1px; margin: 0 10px;
+    }
+
+    .menu-toggle {
+      display: none; background: none; border: none;
+      cursor: pointer; padding: 10px;
+      position: absolute; top: 50%; left: 15px;
+      transform: translateY(-50%);
+      z-index: 1001; font-size: 24px; color: #333;
+    }
+
+
+    .mobile-icons { display: none; gap: 20px; }
+
+    .mobile-search-icon, .mobile-cart-icon {
+      background: none; border: none; padding: 8px;
+      cursor: pointer;
+    }
+
+    .mobile-cart-icon { position: relative; top: 2px; }
+
+    .mobile-search-icon svg, .mobile-cart-icon svg {
+      stroke: black; width: 24px; height: 24px; stroke-width: 1.2;
+    }
+
+    @media screen and (max-width:768px) {
+      .desktop-only { display: none; }
+      .menu-toggle { display: block; }
+      .mobile-icons {
+        display: flex; position: absolute;
+        top: 50%; right: 15px;
+        transform: translateY(-50%);
+        gap: 5px; z-index: 1001;
+      }
+
+      .search-bar {
+        position: absolute; top: 100%; left: 0; width: 100%;
+        background: rgba(246,245,240,1);
+        pointer-events: none; opacity: 0;
+        transition: none;
+        z-index: 998;
+      }
+
+      .search-bar.active {
+        pointer-events: auto; opacity: 1;
+        transition: opacity .8s ease;
+      }
+
+      .search-bar.no-transition {
+        transition: none !important;
+      }
+
+      .search-bar form {
+        position: relative; margin: 0 auto;
+        padding: 4px 40px; max-width: 1400px;
+      }
+
+      .search-bar input[type="text"] {
+        width: 100%; padding: 14px 24px;
+        font-family: 'SelfModern-Regular', serif;
+        font-size: 15px;
+        border: 1px solid #d8d5cb;
+        background: rgba(246,245,240,0.95);
+        color: #333; outline: none; box-shadow: none;
+      }
+
+      .close-search {
+        position: absolute; top: 50%; right: 50px;
+        transform: translateY(-50%);
+        background: none; border: none;
+        font-size: 18px; font-weight: 300;
+        color: #333; cursor: pointer; padding: 0;
+        line-height: 1;
+      }
+
+      .autocomplete-results {
+        position: absolute;
+        top: calc(100%); left: 0; width: 100%;
+        background: rgba(246,245,240,0.95);
+        border-top: none;
+        z-index: 999; max-height: 350px;
+        overflow-y: auto;
+      }
+    }
+
+    @media screen and (min-width:769px) {
+      .search-bar {
+        position: absolute;
+        top: 50%;
+        left: calc(50% + 110px);
+        right: 200px;
+        transform: translateY(-50%);
+        background: rgba(246, 245, 240);
+        pointer-events: none;
+        opacity: 0;
+        transition: none;
+        z-index: 1000;
+      }
+
+      .search-bar.active {
+        pointer-events: auto;
+        opacity: 1;
+        transition: opacity 0.8s ease;
+      }
+
+      .search-bar form {
+        display: flex;
+        align-items: center;
+        position: relative;
+      }
+
+      .search-bar input[type="text"] {
+        width: 100%;
+        padding: 10px 40px 10px 10px;
+        font-family: 'SelfModern-Regular', serif;
+        font-size: 15px;
+        border: 1px solid #d8d5cb;
+        background: rgba(246,245,240,0.95);
+        color: #333;
+        outline: none;
+        box-shadow: none;
+      }
+
+      .close-search {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        font-size: 18px;
+        font-weight: 300;
+        color: #333;
+        cursor: pointer;
+        padding: 0;
+        line-height: 1;
+      }
+
+      .autocomplete-results {
+        position: absolute;
+        top: calc(100%);
+        left: 0;
+        right: calc(10px - 100vw + 100%);
+        background: rgba(246,245,240,0.95);
+        border-top: none;
+        z-index: 999;
+        max-height: 350px;
+        overflow-y: auto;
+      }
+
+      .search-bar.active ~ .header-right .nav-link#searchTrigger {
+        display: none;
+      }
+    }
+
+    .autocomplete-item {
+      display: flex; align-items: center; gap: 20px;
+      padding: 0 20px; cursor: pointer;
+      border-bottom: 1px solid #ccc;
+      background: transparent;
+      transition: background-color 0.3s ease;
+    }
+
+    .autocomplete-item:hover {
+      background: rgba(225,224,215,0.9);
+    }
+
+    .autocomplete-item img {
+      width: 32px; height: 32px;
+      object-fit: cover; border-radius: 4px;
+    }
+
+    .autocomplete-item .title {
+      font-size: 13px; color: #333;
+      line-height: 32px;
+    }
+
+.mobile-menu {
+  display: none;
+  flex-direction: column;
+  background: rgba(246,245,240,0); /* Start transparent */
+  padding: 10px 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease, background 0.8s ease;
+}
+
+.mobile-menu.show {
+  opacity: 1;
+  pointer-events: auto;
+  background: rgba(246,245,240,0.95); /* Fade in background */
+}
+
+
+
+    .mobile-menu a {
+      font-family: 'SelfModern-Regular', serif;
+      font-size: 12px; color: #333;
+      text-decoration: none; text-align: left;
+      padding: 15px 20px;
+      border-bottom: 1px solid #ccc;
+      letter-spacing: 1px;
+      background: rgba(246,245,240,0.95);
+      transition: background-color 0.3s ease;
+    }
+
+    .mobile-menu a:hover {
+      background: rgba(225,224,215,0.9);
+    }
+
+    .mobile-menu a:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  {% paginate collections['all-jgy'].products by 50 %}
+  <div class="sticky-header-wrapper">
+    <div class="header-container">
+      <div class="header-inner">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+
+        <div class="header-left desktop-only">
+          <a href="/collections" class="nav-link">COLLECTIONS</a>
+          <a href="/pages/about-us" class="nav-link">ABOUT</a>
+          <a href="/blogs/news" class="nav-link">CO‑CREATIONS</a>
+        </div>
+
+        <div class="header-center">
+          <a href="/" class="logo-link">
+            <img src="{{ 'JGY-LOGO-ESCRITO.png' | asset_url }}" alt="JGY Logo" style="height:50px;">
+          </a>
+        </div>
+
+        <div class="header-right desktop-only">
+          <a href="#" class="nav-link" id="searchTrigger">SEARCH</a>
+          <!-- <a href="/cart" class="nav-link cart-link">SHOPPING BAG</a> -->
+           <a href="/cart" class="nav-link cart-link" data-cart-drawer="open">SHOPPING BAG</a>
+        </div>
+
+        <div class="search-bar" id="searchBar">
+          <form action="/search" method="get" autocomplete="off">
+            <input type="text" name="q" placeholder="SEARCH">
+            <button type="button" class="close-search" id="closeSearch">&times;</button>
+            <div class="autocomplete-results" id="autocompleteResults"></div>
+          </form>
+        </div>
+
+        <div class="mobile-icons">
+          <button class="mobile-search-icon" id="mobileSearchIcon" aria-label="Search">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#000" stroke-width="1.2" width="24" height="24">
+              <circle cx="10.5" cy="10.5" r="6.5"/>
+              <line x1="16" y1="16" x2="21" y2="21"/>
+            </svg>
+          </button>
+          <!-- <a href="/cart" class="mobile-cart-icon" aria-label="Cart">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#000" stroke-width="1.2" width="24" height="24">
+              <path d="M6 7l1 12h10l1-12z"/>
+              <path d="M9 7 a3 3 0 0 1 6 0"/>
+            </svg>
+          </a> -->
+
+          <a href="/cart" class="mobile-cart-icon" aria-label="Cart" data-cart-drawer="open">
+             <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#000" stroke-width="1.2" width="24" height="24">
+              <path d="M6 7l1 12h10l1-12z"/>
+              <path d="M9 7 a3 3 0 0 1 6 0"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="/collections">COLLECTIONS</a>
+      <a href="/pages/about-us">ABOUT</a>
+      <a href="/blogs/news">CO‑CREATIONS</a>
+       <a href="/cart" data-cart-drawer="open">SHOPPING BAG</a>
+    </div>
+  </div>
+  {% endpaginate %}
+
+  <script>
+    const menuToggle = document.getElementById("menuToggle");
+    const mobileMenu = document.getElementById("mobileMenu");
+    const searchBar = document.getElementById("searchBar");
+    const input = searchBar.querySelector('input[name="q"]');
+    const trigger = document.getElementById("searchTrigger");
+    const mobileIcon = document.getElementById("mobileSearchIcon");
+    const closeBtn = document.getElementById("closeSearch");
+    const results = document.getElementById("autocompleteResults");
+
+    trigger?.addEventListener("click", e => {
+      e.preventDefault();
+      searchBar.classList.toggle("active");
+      if (searchBar.classList.contains("active")) input.focus();
+    });
+
+    mobileIcon?.addEventListener("click", () => {
+      const isActive = searchBar.classList.toggle("active");
+
+      if (isActive) {
+        input.focus();
+
+        // Close mobile menu if it's open
+        if (mobileMenu.classList.contains("show")) {
+          mobileMenu.classList.remove("show");
+          menuToggle.textContent = "☰";
+        }
+      }
+    });
+
+    closeBtn.addEventListener("click", () => {
+      searchBar.classList.remove("active");
+      input.value = "";
+      results.style.display = "none";
+    });
+
+    input.addEventListener("input", () => {
+      const q = input.value.trim();
+      if (q.length < 2) {
+        results.style.display = "none";
+        return;
+      }
+
+      fetch(`/search/suggest.json?q=${encodeURIComponent(q)}&resources[type]=product&resources[limit]=5`)
+        .then(r => r.json())
+        .then(data => {
+          const items = data.resources.results.products.map(p => `
+            <div class="autocomplete-item" onclick="window.location='${p.url}'">
+              ${p.featured_image?.url ? `<img src="${p.featured_image.url}" alt="">` : ''}
+              <span class="title">${p.title}</span>
+            </div>
+          `).join('');
+          results.innerHTML = items || '<div class="autocomplete-item">No results found</div>';
+          results.style.display = "block";
+        })
+        .catch(() => {
+          results.innerHTML = '<div class="autocomplete-item">Error loading suggestions</div>';
+          results.style.display = "block";
+        });
+    });
+
+    input.addEventListener("blur", () => setTimeout(() => {
+      results.style.display = "none";
+    }, 200));
+
+    menuToggle.addEventListener("click", () => {
+  const isOpening = !mobileMenu.classList.contains("show");
+
+  if (isOpening) {
+    mobileMenu.style.display = "flex";  // Ensure menu is visible for animation
+    void mobileMenu.offsetWidth;        // Trigger reflow to apply transition
+    mobileMenu.classList.add("show");
+  } else {
+    mobileMenu.classList.remove("show");
+    mobileMenu.style.display = "";      // Allow CSS to hide the menu naturally
+  }
+
+  menuToggle.textContent = isOpening ? "×" : "☰";
+
+  // Close search bar if it's open
+  if (searchBar.classList.contains("active")) {
+    searchBar.classList.add("no-transition");
+    searchBar.classList.remove("active");
+    input.value = "";
+    results.style.display = "none";
+    void searchBar.offsetWidth;
+    searchBar.classList.remove("no-transition");
+  }
+});
+
+  </script>
+</body>
+</html>
+
+<script>
+(function(){
+  // Intenta abrir el drawer del tema (Dawn y otros)
+  function openThemeCartDrawer() {
+    // 1) Custom element de Dawn: <cart-drawer>
+    const ce = document.querySelector('cart-drawer');
+    if (ce && typeof ce.open === 'function') { ce.open(); return true; }
+
+    // 2) Botón nativo que controla el drawer (Dawn/Header):
+    const btn = document.querySelector('[aria-controls="CartDrawer"], .header__icon--cart, [data-cart-toggle], [data-cart-drawer-toggle]');
+    if (btn) { btn.click(); return true; }
+
+    // 3) Drawer por ID/clase común
+    const drawer = document.getElementById('CartDrawer') || document.querySelector('#CartDrawer, .cart-drawer');
+    if (drawer) {
+      // Algunos temas escuchan un custom event:
+      const opened = drawer.dispatchEvent(new CustomEvent('cart:open', { bubbles: true }));
+      // O usan clase 'is-open' / 'active':
+      drawer.classList.add('is-open','active','open');
+      document.documentElement.classList.add('overflow-hidden'); // a veces requerido
+      return true;
+    }
+
+    // 4) Último recurso: dispara un evento que muchos temas escuchan
+    document.dispatchEvent(new CustomEvent('cart:open'));
+    return false;
+  }
+
+  // Bind a tus enlaces marcados
+  document.addEventListener('click', function(e){
+    const trigger = e.target.closest('[data-cart-drawer="open"]');
+    if (!trigger) return;
+    e.preventDefault();
+    openThemeCartDrawer();
+  });
+
+  // (Opcional) abrir después de añadir al carrito vía AJAX
+  // document.addEventListener('cart:updated', () => openThemeCartDrawer());
+})();
+</script>

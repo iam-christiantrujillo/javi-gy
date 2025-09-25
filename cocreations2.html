@@ -1,0 +1,123 @@
+<style>
+    .horizontal-scroll-container {
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        width: 100vw;
+        /* height: 90svh; */
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+
+        background-color: #f6f5f0;
+        padding: 100px 0 90px;
+        position: relative;
+
+        scrollbar-width: none;
+        /* oculta el scrollbar */
+        -ms-overflow-style: none;
+        /* IE y Edge antiguos */
+    }
+
+    .horizontal-scroll-container::-webkit-scrollbar {
+        display: none;
+        /* oculta la barra */
+    }
+
+    .image-grid {
+        display: grid;
+        grid-auto-flow: column;
+
+        grid-auto-columns: calc(80vw / 3);
+        grid-template-rows: repeat(auto-fill, max-content);
+        gap: 20px;
+        padding: 0;
+        margin: 0;
+    }
+
+    .image-grid img {
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: contain;
+        padding-top: 0px;
+
+        transition: filter .8s ease;
+    }
+
+    /* tu card */
+    .collab-card {
+        position: relative;
+        width: 100%;
+        height: fit-content;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    /* .collab-card img {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+        object-position: center;
+        transition: filter .8s ease;
+        display: block;
+    } */
+
+    .collab-card:hover img {
+        filter: grayscale(100%);
+    }
+
+    .collab-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity .8s ease;
+        background: radial-gradient(circle, rgba(0, 0, 0, .4) 0%, rgba(0, 0, 0, .1) 100%);
+        pointer-events: none;
+    }
+
+    .collab-card:hover .collab-overlay {
+        opacity: 1;
+    }
+
+    .collab-name {
+        color: #fff;
+        font-size: 16px;
+        font-family: 'Self Modern Regular', serif;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, .6);
+        text-align: center;
+    }
+
+    @media (max-width: 768px) {
+
+        .image-grid {
+            grid-auto-columns: calc(90vw / 1);
+        }
+
+    }
+</style>
+
+
+<div class="horizontal-scroll-container">
+
+    {% assign collabs = "rraro,daniela-villarreal,mariana-garcia,cesar-larenaudie-jgy,cesar-larenaudie-bridal,bananas" |
+    split: "," %}
+    {% assign images =
+    "collab-rraro.jpg,collab-daniela.JPG,collab-mariana.jpg,collab-cesar.JPG,collab-cesar-larenaudie-bridal.jpg,BANANAS X JGY 76.jpeg" | split: "," %}
+    {% assign titles = "RRARO:<br />'AUTORRETRATO',DANIELA VILLARREAL: 'HAND STUDIES',MARIANA GARCÍA x<br /> MICHELLE
+    ROMO,CÉSAR LARENAUDIE:<br />JGY,CÉSAR LARENAUDIE:<br /> BRIDAL,BANANAS BOX x JGY <br /> by ERRATA" | split: "," %}
+
+    <div class="image-grid">
+        {% for i in (0..5) %}
+        <a href="/pages/{{ collabs[i] }}" class="collab-card">
+            <img src="{{ images[i] | asset_url }}" alt="{{ titles[i] }}">
+            <div class="collab-overlay">
+                <div class="collab-name">{{ titles[i] }}</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
